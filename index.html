@@ -236,11 +236,22 @@
     padding: 5px 12px;
     border-radius: 20px;
     cursor: grab;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     user-select: none;
     white-space: nowrap;
+    position: relative;
   }
   .name-chip:active { cursor: grabbing; }
+  .name-chip .chip-x {
+    font-size: 0.75rem;
+    opacity: 0;
+    transition: opacity 0.15s;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .name-chip:hover .chip-x { opacity: 0.8; }
 
   /* Aisle label */
   .aisle {
@@ -467,12 +478,17 @@ function renderQueue() {
   Object.entries(queueData).forEach(([key, name]) => {
     const chip = document.createElement("div");
     chip.className = "name-chip";
-    chip.textContent = name;
+    chip.innerHTML = `${name} <span class="chip-x">✕</span>`;
     chip.draggable = true;
     chip.dataset.key = key;
     chip.addEventListener("dragstart", e => {
       dragSrc = { type: "queue", key, name };
       e.dataTransfer.effectAllowed = "move";
+    });
+    chip.addEventListener("click", () => {
+      if (confirm(`Remove "${name}" from the queue?`)) {
+        remove(ref(db, `queue/${key}`));
+      }
     });
     qEl.appendChild(chip);
   });
